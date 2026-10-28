@@ -1,0 +1,4 @@
+interface:
+  display_name: "simdriver"
+  short_description: "Programmatic iOS automation and workflow tests"
+  default_prompt: "Use $simdriver to write or run a repeatable iOS simulator workflow with the Node/Bun API and verify the UI outcome."

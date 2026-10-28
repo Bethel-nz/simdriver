@@ -92,6 +92,37 @@ simdriver reset app-data com.example.app
 `--udid` picks the simulator (default: the only booted one), `--json` on the listing
 commands prints machine-readable output. Run `simdriver` with no arguments for everything.
 
+## Agent skills
+
+Install the skill that matches the agent's workflow:
+
+```sh
+# Node/Bun API: reusable workflows, programmatic tests, persistent sessions
+npx skills add Bethel-nz/simdriver --skill simdriver
+
+# CLI: interactive simulator control from a shell
+npx skills add Bethel-nz/simdriver --skill simdriver-cli
+```
+
+The installer supports Codex, Claude Code, Cursor, and other Agent Skills-compatible
+tools. Add `-g` for installation across projects, or use `-a codex` / `-a claude-code`
+to select an agent. Both skills teach explicit device selection, observed element
+targeting, and verification of the resulting screen. The package skill also covers
+test-suite setup/cleanup, assertions, parallel-device isolation, and failure artifacts.
+
+Installing the skill does not install the native driver. For shell-based use,
+install `simdriver-cli` with Cargo; for a persistent Node/Bun integration, install
+the `simdriver` npm package. Both require the macOS/Xcode environment above.
+
+The portable skills live at
+[`skills/simdriver/SKILL.md`](skills/simdriver/SKILL.md) and
+[`skills/simdriver-cli/SKILL.md`](skills/simdriver-cli/SKILL.md), with their references
+bundled alongside them. You can inspect the available skills before installation with:
+
+```sh
+npx skills add Bethel-nz/simdriver --list
+```
+
 ## Quickstart: Electron
 
 `examples/electron` — driver in the main process, frames to the renderer over

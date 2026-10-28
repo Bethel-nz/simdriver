@@ -1,0 +1,4 @@
+interface:
+  display_name: "simdriver CLI"
+  short_description: "Operate iOS simulators from the terminal"
+  default_prompt: "Use $simdriver-cli to inspect the iOS simulator, complete the requested app flow, and verify the visible result."
