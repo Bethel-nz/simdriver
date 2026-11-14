@@ -1,8 +1,15 @@
 {
   "name": "simdriver",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Embed a live iOS simulator in your app: frames + touch input (Node, Bun, Electron main)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bethel-nz/simdriver.git",
+    "directory": "bindings/node"
+  },
+  "homepage": "https://github.com/Bethel-nz/simdriver#readme",
+  "bugs": "https://github.com/Bethel-nz/simdriver/issues",
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
