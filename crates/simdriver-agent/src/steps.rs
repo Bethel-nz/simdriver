@@ -160,7 +160,7 @@ pub enum Step {
     Type { value: String },
     /// A named key: `enter`, `backspace`, `tab`, `escape`, arrows…
     Key { name: String },
-    /// A hardware button: `home`, `lock`, `side`, `siri`, `volume-up`, `volume-down`.
+    /// A hardware button: `home`, `lock`, `side`, `siri`, `volume-up`, `volume-down`, `action`.
     Press { button: String },
     /// Wait until some label or value on screen contains `text` (case-insensitive).
     #[serde(rename_all = "camelCase")]

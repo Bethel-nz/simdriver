@@ -587,6 +587,7 @@ fn button(s: &str) -> Result<sd::Button> {
         "siri" => Ok(sd::Button::Siri),
         "volume-up" => Ok(sd::Button::VolumeUp),
         "volume-down" => Ok(sd::Button::VolumeDown),
+        "action" => Ok(sd::Button::Action),
         other => Err(Error::new(
             Status::InvalidArg,
             format!("unknown button {other:?}"),

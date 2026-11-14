@@ -142,6 +142,7 @@ fn button(code: i32) -> Option<DriverButton> {
         3 => Some(DriverButton::Siri),
         4 => Some(DriverButton::VolumeUp),
         5 => Some(DriverButton::VolumeDown),
+        6 => Some(DriverButton::Action),
         _ => None,
     }
 }
@@ -917,7 +918,8 @@ mod tests {
         assert_eq!(scroll_phase(3), Some(ScrollPhase::Momentum));
         assert_eq!(scroll_phase(4), None);
         assert_eq!(button(5), Some(DriverButton::VolumeDown));
-        assert_eq!(button(6), None);
+        assert_eq!(button(6), Some(DriverButton::Action));
+        assert_eq!(button(7), None);
         assert!(mods(1 | 2).alt && mods(1 | 2).shift && !mods(3).ctrl);
     }
 }

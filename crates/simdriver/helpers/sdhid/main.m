@@ -42,7 +42,8 @@
  * stdin, one JSON object per line (device points):
  *   {"t":"touch","p":"down|move|up","x":..,"y":..,"e":0-4}
  *   {"t":"touch2","p":"down|move|up","x1":..,"y1":..,"x2":..,"y2":..}
- *   {"t":"button","b":"HOME|LOCK|SIDE_BUTTON|SIRI|VOLUME_UP|VOLUME_DOWN","n":presses?,"d":holdSeconds?}
+ *   {"t":"button","b":"HOME|LOCK|SIDE_BUTTON|SIRI|VOLUME_UP|VOLUME_DOWN|ACTION","n":presses?,"d":holdSeconds?}
+ *   {"t":"button","b":..,"s":"down|up"}  half a press, for live press-and-hold
  *   {"t":"key","code":usage,"mods":[usage,...]?} press + release with modifiers held
  *   {"t":"text","s":"..."}             US layout, ASCII
  *   {"t":"_invalidate"}                TEST ONLY: cancel the connection and take the same
@@ -362,31 +363,49 @@ static void sendButtonState(uint64_t page, uint64_t code, uint64_t state) {
   send(message("IndigoButtonEvent", payload, false));
 }
 
-/// Consumer-page usages (FBSimulatorControl SimulatorHIDButtonIdentity).
-static BOOL buttonUsage(NSString *name, uint64_t *code) {
+/// Consumer-page usages (FBSimulatorControl SimulatorHIDButtonIdentity), plus the
+/// Action button, which lives on the Telephony page (0x0B, usage 0x2D).
+static BOOL buttonUsage(NSString *name, uint64_t *page, uint64_t *code) {
+  if ([name isEqualToString:@"ACTION"]) {
+    *page = 0x0B;
+    *code = 0x2D;
+    return YES;
+  }
   NSDictionary<NSString *, NSNumber *> *map = @{
     @"HOME" : @0x40, @"LOCK" : @0x30, @"SIDE_BUTTON" : @0x30, @"SIRI" : @0xCF,
     @"PLAY_PAUSE" : @0xCD, @"VOLUME_UP" : @0xE9, @"VOLUME_DOWN" : @0xEA,
   };
   NSNumber *n = map[name];
   if (n == nil) return NO;
+  *page = 0x0C;
   *code = n.unsignedLongLongValue;
   return YES;
 }
 
 static void pressButton(NSString *name, NSInteger presses, double holdSec) {
-  uint64_t code = 0;
-  if (!buttonUsage(name, &code)) {
+  uint64_t page = 0, code = 0;
+  if (!buttonUsage(name, &page, &code)) {
     warn([NSString stringWithFormat:@"unknown button %@", name]);
     return;
   }
   useconds_t hold = holdSec > 0 ? (useconds_t)(holdSec * 1e6) : kButtonHoldUs;
   for (NSInteger i = 0; i < MAX(1, presses); i++) {
     if (i > 0) usleep(kButtonGapUs);
-    sendButtonState(0x0C, code, 1);
+    sendButtonState(page, code, 1);
     usleep(hold);
-    sendButtonState(0x0C, code, 2);
+    sendButtonState(page, code, 2);
   }
+}
+
+/// Half a press (`down` or `up`), so a host can hold a button for as long as its own
+/// mouse or key is down.
+static void setButton(NSString *name, NSString *s) {
+  uint64_t page = 0, code = 0;
+  if (!buttonUsage(name, &page, &code)) {
+    warn([NSString stringWithFormat:@"unknown button %@", name]);
+    return;
+  }
+  sendButtonState(page, code, [s isEqualToString:@"down"] ? 1 : 2);
 }
 
 static void pressKey(uint64_t usage, BOOL shift) {
@@ -448,7 +467,8 @@ static double num(NSDictionary *cmd, NSString *key) {
 static BOOL startsGesture(NSDictionary *cmd) {
   NSString *t = cmd[@"t"];
   if ([t isEqualToString:@"touch"] || [t isEqualToString:@"touch2"]) return [cmd[@"p"] isEqualToString:@"down"];
-  return [t isEqualToString:@"button"] || [t isEqualToString:@"key"] || [t isEqualToString:@"text"];
+  if ([t isEqualToString:@"button"]) return ![cmd[@"s"] isEqual:@"up"]; // a release continues a press
+  return [t isEqualToString:@"key"] || [t isEqualToString:@"text"];
 }
 
 static void handle(NSDictionary *cmd) {
@@ -474,6 +494,8 @@ static void handle(NSDictionary *cmd) {
     sendTouch(cmd[@"p"], num(cmd, @"x"), num(cmd, @"y"), (uint64_t)num(cmd, @"e"));
   } else if ([t isEqualToString:@"touch2"]) {
     sendTouch2(cmd[@"p"], num(cmd, @"x1"), num(cmd, @"y1"), num(cmd, @"x2"), num(cmd, @"y2"));
+  } else if ([t isEqualToString:@"button"] && [cmd[@"s"] isKindOfClass:NSString.class]) {
+    setButton(cmd[@"b"], cmd[@"s"]);
   } else if ([t isEqualToString:@"button"]) {
     pressButton(cmd[@"b"], (NSInteger)num(cmd, @"n"), num(cmd, @"d"));
   } else if ([t isEqualToString:@"key"]) {

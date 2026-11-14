@@ -127,6 +127,8 @@ pub enum Button {
     Siri,
     VolumeUp,
     VolumeDown,
+    /// The Action button on iPhone 15 Pro and later.
+    Action,
 }
 
 impl Button {
@@ -138,6 +140,7 @@ impl Button {
             Button::Siri => "SIRI",
             Button::VolumeUp => "VOLUME_UP",
             Button::VolumeDown => "VOLUME_DOWN",
+            Button::Action => "ACTION",
         }
     }
 }
@@ -1163,6 +1166,15 @@ impl Driver {
             name: b.wire(),
             presses,
             hold_secs,
+        }));
+    }
+
+    /// Press `b` down (`true`) or let it go (`false`), for live press-and-hold: the
+    /// button stays down until the matching release.
+    pub fn button_state(&self, b: Button, down: bool) {
+        self.inner.input(Raw::Cmd(HidCmd::ButtonState {
+            name: b.wire(),
+            down,
         }));
     }
 

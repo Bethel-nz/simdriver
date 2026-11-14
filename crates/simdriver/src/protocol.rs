@@ -118,6 +118,11 @@ pub enum HidCmd {
         presses: u32,
         hold_secs: f32,
     },
+    /// Half a press: down only, or release only.
+    ButtonState {
+        name: &'static str,
+        down: bool,
+    },
     Key {
         code: u32,
     },
@@ -168,6 +173,10 @@ impl HidCmd {
                 s.push('}');
                 s
             }
+            HidCmd::ButtonState { name, down } => format!(
+                r#"{{"t":"button","b":"{name}","s":"{}"}}"#,
+                if *down { "down" } else { "up" }
+            ),
             HidCmd::Key { code } => format!(r#"{{"t":"key","code":{code}}}"#),
             HidCmd::KeyCombo { code, mods } => format!(
                 r#"{{"t":"key","code":{code},"mods":{}}}"#,
@@ -184,6 +193,7 @@ impl HidCmd {
     pub fn is_gesture_start(&self) -> bool {
         match self {
             HidCmd::Touch { phase, .. } | HidCmd::Touch2 { phase, .. } => *phase == Phase::Down,
+            HidCmd::ButtonState { down, .. } => *down,
             HidCmd::Button { .. }
             | HidCmd::Key { .. }
             | HidCmd::KeyCombo { .. }
@@ -286,6 +296,22 @@ mod tests {
             r#"{"t":"button","b":"LOCK","d":1.5}"#
         );
         assert_eq!(
+            HidCmd::ButtonState {
+                name: "ACTION",
+                down: true
+            }
+            .to_line(),
+            r#"{"t":"button","b":"ACTION","s":"down"}"#
+        );
+        assert_eq!(
+            HidCmd::ButtonState {
+                name: "ACTION",
+                down: false
+            }
+            .to_line(),
+            r#"{"t":"button","b":"ACTION","s":"up"}"#
+        );
+        assert_eq!(
             HidCmd::Touch2 {
                 phase: Phase::Move,
                 x1: 1.0,
@@ -342,6 +368,12 @@ mod tests {
             }
             .is_gesture_start()
         );
+        let held = |down| HidCmd::ButtonState {
+            name: "VOLUME_UP",
+            down,
+        };
+        assert!(held(true).is_gesture_start());
+        assert!(!held(false).is_gesture_start());
         assert!(HidCmd::Key { code: 4 }.is_gesture_start());
         assert!(HidCmd::Text(String::new()).is_gesture_start());
     }

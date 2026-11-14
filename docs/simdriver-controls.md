@@ -24,7 +24,7 @@ Pass these actions to `Agent.steps()`:
 | `fill` | Replace a text field’s contents, then report whether the value was verified. Values up to 8 characters (codes, PINs) are typed one key at a time so a one-box-per-digit OTP keeps up, and are read back across the row of boxes. If nothing reaches the field the step fails (`commit-not-observed`). `secret: true` redacts it from reports. |
 | `type` | Type text into the focused control. Non-ASCII text uses the simulator pasteboard, so the app sees a paste. |
 | `key` | Press a named key or key combination, such as `enter` or `cmd+a`. |
-| `press` | Press a hardware button: `home`, `lock`, `side`, `siri`, `volume-up`, or `volume-down`. |
+| `press` | Press a hardware button: `home`, `lock`, `side`, `siri`, `volume-up`, `volume-down`, or `action`. |
 | `waitFor` | Wait until visible text contains a string, ignoring case. |
 | `openUrl` | Open a URL in the simulator; reports and accepts a matching “Open in …” prompt. |
 | `launch` / `terminate` | Launch or terminate an app by bundle ID. |

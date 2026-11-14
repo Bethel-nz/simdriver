@@ -671,6 +671,7 @@ fn button(name: &str) -> Option<Button> {
         "siri" => Button::Siri,
         "volume-up" => Button::VolumeUp,
         "volume-down" => Button::VolumeDown,
+        "action" => Button::Action,
         _ => return None,
     })
 }
