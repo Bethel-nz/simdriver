@@ -69,6 +69,11 @@ const report = await agent.steps([
 ]);
 ```
 
+For test suites, `simdriver/test` adds a Playwright-style runner on top of `node:test`
+(works under `node --test` and `bun test`): a shared driver as a fixture, retries,
+auto-retrying `expect(agent).toShow('Welcome')`, failure screenshots, and an HTML/JSON
+report — see [workflow tests](skills/simdriver/references/workflow-tests.md).
+
 Every action, option, and error code is listed in
 [`docs/simdriver-controls.md`](docs/simdriver-controls.md).
 

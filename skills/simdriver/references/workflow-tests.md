@@ -67,6 +67,49 @@ For Bun, use `beforeAll`, `afterAll`, `test`, and `expect` from `bun:test` with 
 same driver setup, action report checks, and final UI assertions. The driver does
 not require a particular test runner.
 
+## Example: `simdriver/test` (Playwright-style)
+
+The package also ships `simdriver/test`, a thin layer over `node:test` that runs
+under `node --test` and `bun test` alike. It starts one driver per process on the
+selected simulator (`configure({ udid })`, else `SIMDRIVER_UDID`, else the only
+booted one), hands it to each test, and adds retries, failure screenshots,
+auto-retrying screen assertions, and a report.
+
+```javascript
+import { test, expect, configure } from 'simdriver/test';
+
+configure({ retries: 1 }); // optional: timeout, expectTimeout, outputDir, screenshot
+
+test.describe('account', () => {
+  test.beforeEach(async ({ agent, bundleId }) => {
+    await agent.steps([{ action: 'launch', bundleId }]);
+  });
+
+  test('opens account settings', async ({ agent }) => {
+    expect(await agent.steps([{ action: 'tap', target: 'Settings' }])).toSucceed();
+    await expect(agent).toShow('Account');        // retries snapshots for up to 5 s
+    await expect(agent).not.toShow(/Sign in/i);
+  });
+});
+```
+
+- Fixtures: `{ driver, agent, udid, bundleId, testInfo }`. `bundleId` comes from
+  `configure({ bundleId })` or `SIMDRIVER_BUNDLE_ID` and is not launched for you.
+- `expect(value)` has the usual matchers (`toBe`, `toEqual`, `toContain`, `toMatch`,
+  `toBeGreaterThan`, …, `.not`) plus `toSucceed()` for step reports.
+  `expect(agent).toShow(text | RegExp, { timeout })` takes fresh snapshots until the
+  screen matches (strings ignore case, like `waitFor`); `expect.poll(fn).toBe(x)`
+  retries any getter. Snapshots taken by these assertions renumber refs.
+- Per test: `test(title, { timeout, retries }, fn)`; `test.skip`, `test.beforeEach`,
+  `test.afterEach` (runs after failures too); `testInfo.attach(name, { path | body })`.
+- On failure, a screenshot and the snapshot text are saved; a failed capture is
+  appended to the error, never in its place. A test that passes on a retry is
+  reported `flaky`.
+- The report goes to `SIMDRIVER_ARTIFACT_DIR` (default `test-artifacts/simdriver`):
+  `index.html`, `report.json`, and the artifacts. Each test command keeps its results
+  in `results/` and the report is rebuilt from all of them, so delete the directory
+  for a report of one run only.
+
 ## Isolation and assertions
 
 - Share one driver within a serial suite; stop it in teardown even after failures.
