@@ -29,9 +29,8 @@ function configure(options = {}) {
 const outputDir = () =>
   path.resolve(config.outputDir ?? process.env.SIMDRIVER_ARTIFACT_DIR ?? 'test-artifacts/simdriver');
 
-// --- the shared driver (one per process, like one Playwright worker per device) -------
-
-let shared; // Promise<{ driver, agent, udid }>
+// One driver per process, shared by its tests: Promise<{ driver, agent, udid }>
+let shared;
 
 function pickUdid(simdriver) {
   const wanted = config.udid ?? process.env.SIMDRIVER_UDID;
@@ -60,8 +59,6 @@ function device() {
   })();
   return shared;
 }
-
-// --- results and the report ------------------------------------------------------------
 
 const results = [];
 let reportHooked = false;
@@ -134,8 +131,6 @@ function record(result) {
     process.once('exit', writeReport);
   }
 }
-
-// --- test, describe, hooks -------------------------------------------------------------
 
 const scopes = [{ titles: [], beforeEach: [], afterEach: [] }];
 const scope = () => scopes[scopes.length - 1];
@@ -279,8 +274,6 @@ test.skip = (title) => {
 test.beforeEach = (fn) => scope().beforeEach.push(fn);
 /** Runs after each test in the enclosing describe (or file), even when it failed. */
 test.afterEach = (fn) => scope().afterEach.push(fn);
-
-// --- expect ------------------------------------------------------------------------------
 
 const fmt = (v) => inspect(v, { depth: 4, breakLength: Infinity });
 
